@@ -76,12 +76,11 @@ export default function TransactionsScreen() {
       if (url.protocol === 'upi:') {
         const payeeId = url.pathname.replace('//', '');
         const params = new URLSearchParams(url.search);
-        const amount = params.get('am') || params.get('amount') || '';
-        const name = params.get('pn') || params.get('name') || payeeId;
+        const scannedAmount = params.get('am') || params.get('amount') || '';
+        const scannedName = params.get('pn') || params.get('name') || payeeId;
         
-        setPayee(name);
-        setAmount(amount);
-        setModalVisible(true);
+        // Auto-create transaction and open UPI app
+        handleAddTransaction(scannedName, scannedAmount);
       } else {
         Alert.alert('Invalid QR', 'This is not a valid UPI QR code');
       }
@@ -90,9 +89,12 @@ export default function TransactionsScreen() {
     }
   };
 
-  const handleAddTransaction = async () => {
-    if (!selectedEnvelopeId || !amount || !payee) {
-      Alert.alert('Error', 'Please fill in all fields');
+  const handleAddTransaction = async (scannedPayee?: string, scannedAmount?: string) => {
+    const finalPayee = scannedPayee || payee;
+    const finalAmount = scannedAmount || amount;
+
+    if (!selectedEnvelopeId || !finalAmount || !finalPayee) {
+      Alert.alert('Error', 'Missing payment information');
       return;
     }
 
@@ -102,9 +104,9 @@ export default function TransactionsScreen() {
       id: generateId(),
       userId: user.user_id,
       envelopeId: selectedEnvelopeId,
-      amount: parseFloat(amount),
+      amount: parseFloat(finalAmount),
       type: 'debit',
-      payee,
+      payee: finalPayee,
       date: new Date().toISOString(),
       source: 'qr',
     };
@@ -114,14 +116,14 @@ export default function TransactionsScreen() {
     // Open UPI app
     const envelope = envelopes.find(e => e.id === selectedEnvelopeId);
     if (envelope) {
-      const upiUrl = `upi://pay?pa=${payee}@paytm&pn=${payee}&am=${amount}&cu=INR`;
+      const upiUrl = `upi://pay?pa=${finalPayee}@paytm&pn=${finalPayee}&am=${finalAmount}&cu=INR`;
       Linking.openURL(upiUrl).catch(() => {
         Alert.alert('Payment Initiated', 'Transaction recorded. Please complete payment in your UPI app.');
       });
     }
 
-    setModalVisible(false);
     resetForm();
+    Alert.alert('Success', `Payment of ${formatCurrency(parseFloat(finalAmount))} recorded from ${envelope?.name}`);
   };
 
   const resetForm = () => {
