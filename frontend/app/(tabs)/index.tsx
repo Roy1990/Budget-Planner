@@ -72,13 +72,6 @@ export default function HomeScreen() {
     text: formatCurrency(env.currentBalance),
   }));
 
-  const CenterLabelComponent = () => (
-    <View>
-      <Text style={styles.centerLabel}>{envelopes.length}</Text>
-      <Text style={styles.centerSubLabel}>Envelopes</Text>
-    </View>
-  );
-
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <ScrollView
