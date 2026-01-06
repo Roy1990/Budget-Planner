@@ -235,55 +235,13 @@ export default function EnvelopesScreen() {
           <View style={styles.emptyContainer}>
             <Ionicons name="wallet-outline" size={64} color="#6B7280" />
             <Text style={styles.emptyText}>No envelopes yet</Text>
-            <Text style={styles.emptySubtext}>Create your first envelope to start budgeting</Text>
+            <Text style={styles.emptySubtext}>Go to Profile to create your first envelope</Text>
           </View>
         )}
       </ScrollView>
-
-      {/* Create Envelope Modal */}
-      <Modal
-        visible={modalVisible}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={() => setModalVisible(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Create Envelope</Text>
-              <TouchableOpacity onPress={() => setModalVisible(false)}>
-                <Ionicons name="close" size={24} color="#9CA3AF" />
-              </TouchableOpacity>
-            </View>
-
-            <ScrollView>
-              {/* Type Selection */}
-              <Text style={styles.label}>Envelope Type</Text>
-              <View style={styles.typeGrid}>
-                {envelopeTypes.map((type) => (
-                  <TouchableOpacity
-                    key={type.type}
-                    style={[
-                      styles.typeButton,
-                      selectedType === type.type && styles.typeButtonActive,
-                    ]}
-                    onPress={() => setSelectedType(type.type)}
-                  >
-                    <Ionicons
-                      name={type.icon}
-                      size={24}
-                      color={selectedType === type.type ? '#8B5CF6' : '#9CA3AF'}
-                    />
-                    <Text
-                      style={[
-                        styles.typeLabel,
-                        selectedType === type.type && styles.typeLabelActive,
-                      ]}
-                    >
-                      {type.label}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
+    </SafeAreaView>
+  );
+}
               </View>
 
               {/* Name Input */}
