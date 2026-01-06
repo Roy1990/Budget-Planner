@@ -71,8 +71,16 @@ export default function HomeScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
         <View style={styles.header}>
-          <Text style={styles.greeting}>Hello, {user?.name?.split(' ')[0] || 'User'}!</Text>
-          <Text style={styles.date}>{new Date().toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</Text>
+          <View>
+            <Text style={styles.greeting}>Hello, {user?.name?.split(' ')[0] || 'User'}!</Text>
+            <Text style={styles.date}>{new Date().toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</Text>
+          </View>
+          <TouchableOpacity 
+            style={styles.qrButton}
+            onPress={() => router.push('/transactions')}
+          >
+            <Ionicons name="qr-code-outline" size={24} color="#FFFFFF" />
+          </TouchableOpacity>
         </View>
 
         {/* Quick Stats */}
