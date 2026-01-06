@@ -221,56 +221,40 @@ export default function TransactionsScreen() {
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Make Payment</Text>
+              <Text style={styles.modalTitle}>Pay with QR</Text>
               <TouchableOpacity onPress={() => setModalVisible(false)}>
                 <Ionicons name="close" size={24} color="#9CA3AF" />
               </TouchableOpacity>
             </View>
 
-            <Text style={styles.label}>Select Envelope</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.envelopeScroll}>
+            <Text style={styles.label}>Select Envelope to Pay From</Text>
+            <ScrollView style={styles.envelopeScrollList}>
               {envelopes.map((envelope) => (
                 <TouchableOpacity
                   key={envelope.id}
                   style={[
-                    styles.envelopeChip,
-                    selectedEnvelopeId === envelope.id && styles.envelopeChipActive,
+                    styles.envelopeListItem,
+                    selectedEnvelopeId === envelope.id && styles.envelopeListItemActive,
                   ]}
                   onPress={() => setSelectedEnvelopeId(envelope.id)}
                 >
-                  <Text
-                    style={[
-                      styles.envelopeChipText,
-                      selectedEnvelopeId === envelope.id && styles.envelopeChipTextActive,
-                    ]}
-                  >
-                    {envelope.name}
-                  </Text>
+                  <View style={styles.envelopeListLeft}>
+                    <View style={[styles.envelopeColorDot, { backgroundColor: envelope.color }]} />
+                    <View>
+                      <Text style={styles.envelopeListName}>{envelope.name}</Text>
+                      <Text style={styles.envelopeListBalance}>Balance: {formatCurrency(envelope.currentBalance)}</Text>
+                    </View>
+                  </View>
+                  {selectedEnvelopeId === envelope.id && (
+                    <Ionicons name="checkmark-circle" size={24} color="#8B5CF6" />
+                  )}
                 </TouchableOpacity>
               ))}
             </ScrollView>
 
-            <Text style={styles.label}>Payee</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Merchant name"
-              placeholderTextColor="#6B7280"
-              value={payee}
-              onChangeText={setPayee}
-            />
-
-            <Text style={styles.label}>Amount</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="0"
-              placeholderTextColor="#6B7280"
-              keyboardType="numeric"
-              value={amount}
-              onChangeText={setAmount}
-            />
-
-            <TouchableOpacity style={styles.payButton} onPress={handleAddTransaction}>
-              <Text style={styles.payButtonText}>Proceed to Pay</Text>
+            <TouchableOpacity style={styles.scanQRButton} onPress={handleStartScanning}>
+              <Ionicons name="qr-code-outline" size={20} color="#FFFFFF" style={{ marginRight: 8 }} />
+              <Text style={styles.scanQRButtonText}>Scan QR Code</Text>
             </TouchableOpacity>
           </View>
         </View>
