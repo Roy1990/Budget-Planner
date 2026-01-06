@@ -1,12 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
-  TouchableOpacity,
-  Modal,
-  TextInput,
   Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -14,20 +11,11 @@ import { useAuth } from '../../src/contexts/AuthContext';
 import { useEnvelopeStore } from '../../src/store/envelopeStore';
 import { Ionicons } from '@expo/vector-icons';
 import { EnvelopeCard } from '../../src/components/EnvelopeCard';
-import { Envelope, EnvelopeType } from '../../src/types';
-import { generateId, getEnvelopeColor, formatCurrency } from '../../src/utils/helpers';
+import { formatCurrency } from '../../src/utils/helpers';
 
 export default function EnvelopesScreen() {
   const { user } = useAuth();
-  const { envelopes, loadData, addEnvelope, deleteEnvelope } = useEnvelopeStore();
-  const [modalVisible, setModalVisible] = useState(false);
-  const [selectedType, setSelectedType] = useState<EnvelopeType>('regular');
-  const [name, setName] = useState('');
-  const [budget, setBudget] = useState('');
-  const [creditLimit, setCreditLimit] = useState('');
-  const [emiAmount, setEmiAmount] = useState('');
-  const [emiMonths, setEmiMonths] = useState('');
-  const [targetAmount, setTargetAmount] = useState('');
+  const { envelopes, loadData, deleteEnvelope } = useEnvelopeStore();
 
   useEffect(() => {
     if (user) {
@@ -45,129 +33,6 @@ export default function EnvelopesScreen() {
 
   const availableBudget = (user?.salary || 0) - totalBudgetAllocated;
   const budgetUsagePercentage = user?.salary ? (totalBudgetAllocated / user.salary) * 100 : 0;
-
-  const envelopeTypes: { type: EnvelopeType; label: string; icon: string }[] = [
-    { type: 'regular', label: 'Regular', icon: 'wallet-outline' },
-    { type: 'savings', label: 'Savings', icon: 'save-outline' },
-    { type: 'credit', label: 'Credit Card', icon: 'card-outline' },
-    { type: 'emi', label: 'EMI', icon: 'lock-closed-outline' },
-    { type: 'dream', label: 'Dream Goal', icon: 'star-outline' },
-  ];
-
-  const resetForm = () => {
-    setName('');
-    setBudget('');
-    setCreditLimit('');
-    setEmiAmount('');
-    setEmiMonths('');
-    setTargetAmount('');
-    setSelectedType('regular');
-  };
-
-  const handleCreateEnvelope = async () => {
-    if (!name || !budget) {
-      Alert.alert('Error', 'Please fill in all required fields');
-      return;
-    }
-
-    if (!user) return;
-
-    // Validation: Check if salary is set
-    if (!user.salary) {
-      Alert.alert(
-        'Set Monthly Income First',
-        'Please set your monthly income in the Profile tab before creating envelopes.',
-        [{ text: 'OK' }]
-      );
-      return;
-    }
-
-    // Calculate total existing budget
-    const totalExistingBudget = envelopes.reduce((sum, env) => {
-      // For credit cards, EMI and dream, don't count towards budget (they're different)
-      if (env.type === 'credit' || env.type === 'emi' || env.type === 'dream') {
-        return sum;
-      }
-      return sum + env.monthlyBudget;
-    }, 0);
-
-    const newBudgetAmount = parseFloat(budget);
-    
-    // For regular and savings envelopes, check if budget exceeds income
-    if (selectedType === 'regular' || selectedType === 'savings') {
-      const totalBudgetAfter = totalExistingBudget + newBudgetAmount;
-      
-      if (totalBudgetAfter > user.salary) {
-        const availableBudget = user.salary - totalExistingBudget;
-        Alert.alert(
-          'Budget Exceeds Income',
-          `Your total envelope budget would be ${formatCurrency(totalBudgetAfter)} which exceeds your monthly income of ${formatCurrency(user.salary)}.\n\nAvailable budget: ${formatCurrency(availableBudget > 0 ? availableBudget : 0)}`,
-          [{ text: 'OK' }]
-        );
-        return;
-      }
-    }
-
-    // For EMI envelopes, check if EMI amount is reasonable
-    if (selectedType === 'emi') {
-      const totalExistingEMI = envelopes
-        .filter(e => e.type === 'emi')
-        .reduce((sum, env) => sum + (env.emiAmount || 0), 0);
-      
-      const newEMIAmount = parseFloat(emiAmount || '0');
-      const totalEMIAfter = totalExistingEMI + newEMIAmount;
-      
-      if (totalEMIAfter > user.salary * 0.5) {
-        Alert.alert(
-          'High EMI Commitment',
-          `Your total EMI commitments (${formatCurrency(totalEMIAfter)}) would be more than 50% of your income. This may affect your ability to manage other expenses.`,
-          [
-            { text: 'Cancel', style: 'cancel' },
-            { text: 'Create Anyway', onPress: () => createEnvelope() }
-          ]
-        );
-        return;
-      }
-    }
-
-    createEnvelope();
-  };
-
-  const createEnvelope = async () => {
-    const newEnvelope: Envelope = {
-      id: generateId(),
-      userId: user!.user_id,
-      name,
-      type: selectedType,
-      monthlyBudget: parseFloat(budget),
-      currentBalance: parseFloat(budget),
-      color: getEnvelopeColor(selectedType),
-      icon: selectedType,
-      createdAt: new Date().toISOString(),
-    };
-
-    if (selectedType === 'credit') {
-      newEnvelope.creditLimit = parseFloat(creditLimit || budget);
-      newEnvelope.currentBalance = 0;
-    }
-
-    if (selectedType === 'emi') {
-      newEnvelope.emiAmount = parseFloat(emiAmount || '0');
-      newEnvelope.emiMonths = parseInt(emiMonths || '0', 10);
-      newEnvelope.emiRemaining = parseInt(emiMonths || '0', 10);
-      newEnvelope.originalAmount = parseFloat(budget);
-      newEnvelope.currentBalance = 0;
-    }
-
-    if (selectedType === 'dream') {
-      newEnvelope.targetAmount = parseFloat(targetAmount || budget);
-      newEnvelope.currentBalance = 0;
-    }
-
-    await addEnvelope(newEnvelope);
-    setModalVisible(false);
-    resetForm();
-  };
 
   const handleDeleteEnvelope = (envelopeId: string) => {
     Alert.alert(
@@ -242,98 +107,6 @@ export default function EnvelopesScreen() {
     </SafeAreaView>
   );
 }
-              </View>
-
-              {/* Name Input */}
-              <Text style={styles.label}>Name</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="e.g., Groceries, Rent"
-                placeholderTextColor="#6B7280"
-                value={name}
-                onChangeText={setName}
-              />
-
-              {/* Budget Input */}
-              <Text style={styles.label}>
-                {selectedType === 'dream' ? 'Monthly Contribution' : 'Monthly Budget'}
-              </Text>
-              <TextInput
-                style={styles.input}
-                placeholder="0"
-                placeholderTextColor="#6B7280"
-                keyboardType="numeric"
-                value={budget}
-                onChangeText={setBudget}
-              />
-
-              {/* Credit Card Specific */}
-              {selectedType === 'credit' && (
-                <>
-                  <Text style={styles.label}>Credit Limit</Text>
-                  <TextInput
-                    style={styles.input}
-                    placeholder="0"
-                    placeholderTextColor="#6B7280"
-                    keyboardType="numeric"
-                    value={creditLimit}
-                    onChangeText={setCreditLimit}
-                  />
-                </>
-              )}
-
-              {/* EMI Specific */}
-              {selectedType === 'emi' && (
-                <>
-                  <Text style={styles.label}>EMI Amount</Text>
-                  <TextInput
-                    style={styles.input}
-                    placeholder="0"
-                    placeholderTextColor="#6B7280"
-                    keyboardType="numeric"
-                    value={emiAmount}
-                    onChangeText={setEmiAmount}
-                  />
-                  <Text style={styles.label}>Duration (months)</Text>
-                  <TextInput
-                    style={styles.input}
-                    placeholder="12"
-                    placeholderTextColor="#6B7280"
-                    keyboardType="numeric"
-                    value={emiMonths}
-                    onChangeText={setEmiMonths}
-                  />
-                </>
-              )}
-
-              {/* Dream Specific */}
-              {selectedType === 'dream' && (
-                <>
-                  <Text style={styles.label}>Target Amount</Text>
-                  <TextInput
-                    style={styles.input}
-                    placeholder="0"
-                    placeholderTextColor="#6B7280"
-                    keyboardType="numeric"
-                    value={targetAmount}
-                    onChangeText={setTargetAmount}
-                  />
-                </>
-              )}
-
-              <TouchableOpacity
-                style={styles.createButton}
-                onPress={handleCreateEnvelope}
-              >
-                <Text style={styles.createButtonText}>Create Envelope</Text>
-              </TouchableOpacity>
-            </ScrollView>
-          </View>
-        </View>
-      </Modal>
-    </SafeAreaView>
-  );
-}
 
 const styles = StyleSheet.create({
   container: {
@@ -341,23 +114,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#111827',
   },
   header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
     padding: 20,
   },
   title: {
     fontSize: 28,
     fontWeight: 'bold',
     color: '#FFFFFF',
-  },
-  addButton: {
-    backgroundColor: '#8B5CF6',
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   content: {
     flex: 1,
@@ -379,83 +141,6 @@ const styles = StyleSheet.create({
     color: '#6B7280',
     marginTop: 8,
     textAlign: 'center',
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'flex-end',
-  },
-  modalContent: {
-    backgroundColor: '#1F2937',
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    padding: 20,
-    maxHeight: '90%',
-  },
-  modalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 20,
-  },
-  modalTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#FFFFFF',
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#D1D5DB',
-    marginBottom: 8,
-    marginTop: 16,
-  },
-  typeGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  typeButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#374151',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 8,
-    borderWidth: 2,
-    borderColor: 'transparent',
-  },
-  typeButtonActive: {
-    borderColor: '#8B5CF6',
-    backgroundColor: '#4C1D95',
-  },
-  typeLabel: {
-    fontSize: 14,
-    color: '#9CA3AF',
-    marginLeft: 8,
-  },
-  typeLabelActive: {
-    color: '#FFFFFF',
-  },
-  input: {
-    backgroundColor: '#374151',
-    borderRadius: 8,
-    padding: 12,
-    color: '#FFFFFF',
-    fontSize: 16,
-  },
-  createButton: {
-    backgroundColor: '#8B5CF6',
-    paddingVertical: 16,
-    borderRadius: 8,
-    alignItems: 'center',
-    marginTop: 24,
-    marginBottom: 20,
-  },
-  createButtonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '600',
   },
   budgetIndicator: {
     backgroundColor: '#1F2937',
