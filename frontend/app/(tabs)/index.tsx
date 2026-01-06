@@ -129,7 +129,7 @@ export default function HomeScreen() {
                 donut
                 radius={80}
                 innerRadius={50}
-                centerLabelComponent={CenterLabelComponent}
+                centerLabelComponent={() => <CenterLabelComponent envelopes={envelopes} />}
               />
             </View>
           </View>
