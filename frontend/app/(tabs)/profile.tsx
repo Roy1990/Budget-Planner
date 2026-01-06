@@ -257,6 +257,12 @@ export default function ProfileScreen() {
           <Text style={styles.logoutText}>Logout</Text>
         </TouchableOpacity>
       </ScrollView>
+
+      {/* Envelope Creator Modal */}
+      <EnvelopeCreator
+        visible={showEnvelopeCreator}
+        onClose={() => setShowEnvelopeCreator(false)}
+      />
     </SafeAreaView>
   );
 }
