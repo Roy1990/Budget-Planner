@@ -42,10 +42,28 @@ export default function TransactionsScreen() {
   }, []);
 
   const handleQRScan = async () => {
+    // Check if envelopes exist
+    if (envelopes.length === 0) {
+      Alert.alert('No Envelopes', 'Please create an envelope first in the Profile section.');
+      return;
+    }
+
+    // Show envelope selector first
+    setModalVisible(true);
+  };
+
+  const handleStartScanning = async () => {
+    if (!selectedEnvelopeId) {
+      Alert.alert('Select Envelope', 'Please select an envelope to pay from.');
+      return;
+    }
+
     if (hasPermission === false) {
       Alert.alert('Permission Required', 'Camera permission is required to scan QR codes');
       return;
     }
+
+    setModalVisible(false);
     setScannerVisible(true);
   };
 
