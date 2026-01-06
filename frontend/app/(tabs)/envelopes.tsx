@@ -35,6 +35,17 @@ export default function EnvelopesScreen() {
     }
   }, [user]);
 
+  // Calculate budget allocation
+  const totalBudgetAllocated = envelopes.reduce((sum, env) => {
+    if (env.type === 'credit' || env.type === 'emi' || env.type === 'dream') {
+      return sum;
+    }
+    return sum + env.monthlyBudget;
+  }, 0);
+
+  const availableBudget = (user?.salary || 0) - totalBudgetAllocated;
+  const budgetUsagePercentage = user?.salary ? (totalBudgetAllocated / user.salary) * 100 : 0;
+
   const envelopeTypes: { type: EnvelopeType; label: string; icon: string }[] = [
     { type: 'regular', label: 'Regular', icon: 'wallet-outline' },
     { type: 'savings', label: 'Savings', icon: 'save-outline' },
