@@ -194,8 +194,16 @@ const styles = StyleSheet.create({
     backgroundColor: '#111827',
   },
   header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     padding: 20,
     paddingBottom: 10,
+  },
+  qrButton: {
+    backgroundColor: '#374151',
+    padding: 12,
+    borderRadius: 8,
   },
   greeting: {
     fontSize: 28,
