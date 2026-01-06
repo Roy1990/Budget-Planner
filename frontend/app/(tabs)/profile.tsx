@@ -26,6 +26,8 @@ export default function ProfileScreen() {
   const [editMode, setEditMode] = useState(false);
   const [salary, setSalary] = useState(user?.salary?.toString() || '');
   const [salaryDate, setSalaryDate] = useState(user?.salary_date?.toString() || '1');
+  const [showEnvelopeCreator, setShowEnvelopeCreator] = useState(false);
+  const router = useRouter();
 
   const handleSaveProfile = async () => {
     await updateProfile(parseFloat(salary), parseInt(salaryDate, 10));
