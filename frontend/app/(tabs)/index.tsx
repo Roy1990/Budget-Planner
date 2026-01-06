@@ -138,7 +138,7 @@ export default function HomeScreen() {
           <Text style={styles.sectionTitle}>Quick Actions</Text>
           <View style={styles.actionsGrid}>
             <TouchableOpacity 
-              style={styles.actionButton}
+              style={[styles.actionButton, { flex: 1 }]}
               onPress={() => router.push('/envelopes')}
             >
               <Ionicons name="list-outline" size={32} color="#8B5CF6" />
@@ -146,11 +146,11 @@ export default function HomeScreen() {
             </TouchableOpacity>
             
             <TouchableOpacity 
-              style={styles.actionButton}
-              onPress={() => router.push('/transactions')}
+              style={[styles.actionButton, { flex: 1 }]}
+              onPress={() => router.push('/profile')}
             >
-              <Ionicons name="qr-code-outline" size={32} color="#3B82F6" />
-              <Text style={styles.actionLabel}>Pay with QR</Text>
+              <Ionicons name="settings-outline" size={32} color="#10B981" />
+              <Text style={styles.actionLabel}>Settings</Text>
             </TouchableOpacity>
           </View>
         </View>
