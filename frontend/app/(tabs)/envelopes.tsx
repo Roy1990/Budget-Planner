@@ -505,4 +505,68 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
   },
+  budgetIndicator: {
+    backgroundColor: '#1F2937',
+    marginHorizontal: 20,
+    marginBottom: 12,
+    padding: 16,
+    borderRadius: 12,
+  },
+  budgetHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  budgetLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#D1D5DB',
+  },
+  budgetPercentage: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#8B5CF6',
+  },
+  budgetBar: {
+    height: 8,
+    backgroundColor: '#374151',
+    borderRadius: 4,
+    overflow: 'hidden',
+    marginBottom: 8,
+  },
+  budgetFill: {
+    height: '100%',
+    borderRadius: 4,
+  },
+  budgetDetails: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  budgetText: {
+    fontSize: 12,
+    color: '#9CA3AF',
+  },
+  budgetAvailable: {
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  noSalaryBanner: {
+    backgroundColor: '#422006',
+    marginHorizontal: 20,
+    marginBottom: 12,
+    padding: 16,
+    borderRadius: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#F59E0B',
+  },
+  noSalaryText: {
+    fontSize: 14,
+    color: '#FCD34D',
+    marginLeft: 12,
+    flex: 1,
+  },
 });
