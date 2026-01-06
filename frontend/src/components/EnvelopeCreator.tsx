@@ -75,17 +75,16 @@ export const EnvelopeCreator: React.FC<EnvelopeCreatorProps> = ({ visible, onClo
       return sum + env.monthlyBudget;
     }, 0);
 
+    // Calculate available budget
+    const availableBudget = user.salary - totalExistingBudget;
     const newBudgetAmount = parseFloat(budget);
     
-    // For regular and savings envelopes, check if budget exceeds income
+    // For regular and savings envelopes, check if budget exceeds available budget
     if (selectedType === 'regular' || selectedType === 'savings') {
-      const totalBudgetAfter = totalExistingBudget + newBudgetAmount;
-      
-      if (totalBudgetAfter > user.salary) {
-        const availableBudget = user.salary - totalExistingBudget;
+      if (newBudgetAmount > availableBudget) {
         Alert.alert(
-          'Budget Exceeds Income',
-          `Your total envelope budget would be ${formatCurrency(totalBudgetAfter)} which exceeds your monthly income of ${formatCurrency(user.salary)}.\n\nAvailable budget: ${formatCurrency(availableBudget > 0 ? availableBudget : 0)}`,
+          'Budget Exceeds Available Amount',
+          `You are trying to allocate ${formatCurrency(newBudgetAmount)} but only ${formatCurrency(availableBudget)} is available.\n\nTotal Income: ${formatCurrency(user.salary)}\nAlready Allocated: ${formatCurrency(totalExistingBudget)}\nAvailable: ${formatCurrency(availableBudget)}`,
           [{ text: 'OK' }]
         );
         return;
