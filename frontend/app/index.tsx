@@ -49,8 +49,8 @@ export default function Index() {
       </View>
 
       <TouchableOpacity style={styles.loginButton} onPress={login}>
-        <Ionicons name="logo-google" size={20} color="#FFFFFF" style={{ marginRight: 8 }} />
-        <Text style={styles.loginButtonText}>Sign in with Google</Text>
+        <Ionicons name="enter-outline" size={20} color="#FFFFFF" style={{ marginRight: 8 }} />
+        <Text style={styles.loginButtonText}>Enter</Text>
       </TouchableOpacity>
     </View>
   );
