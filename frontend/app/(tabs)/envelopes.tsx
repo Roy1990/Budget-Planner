@@ -192,6 +192,43 @@ export default function EnvelopesScreen() {
         </TouchableOpacity>
       </View>
 
+      {/* Budget Indicator */}
+      {user?.salary ? (
+        <View style={styles.budgetIndicator}>
+          <View style={styles.budgetHeader}>
+            <Text style={styles.budgetLabel}>Budget Allocation</Text>
+            <Text style={styles.budgetPercentage}>{budgetUsagePercentage.toFixed(0)}%</Text>
+          </View>
+          <View style={styles.budgetBar}>
+            <View 
+              style={[
+                styles.budgetFill, 
+                { 
+                  width: `${Math.min(budgetUsagePercentage, 100)}%`,
+                  backgroundColor: budgetUsagePercentage > 100 ? '#EF4444' : budgetUsagePercentage > 80 ? '#F59E0B' : '#10B981'
+                }
+              ]} 
+            />
+          </View>
+          <View style={styles.budgetDetails}>
+            <Text style={styles.budgetText}>
+              {formatCurrency(totalBudgetAllocated)} of {formatCurrency(user.salary)}
+            </Text>
+            <Text style={[
+              styles.budgetAvailable,
+              { color: availableBudget >= 0 ? '#10B981' : '#EF4444' }
+            ]}>
+              {availableBudget >= 0 ? 'Available: ' : 'Over: '}{formatCurrency(Math.abs(availableBudget))}
+            </Text>
+          </View>
+        </View>
+      ) : (
+        <View style={styles.noSalaryBanner}>
+          <Ionicons name="warning-outline" size={20} color="#F59E0B" />
+          <Text style={styles.noSalaryText}>Set your monthly income in Profile to start budgeting</Text>
+        </View>
+      )}
+
       <ScrollView style={styles.content}>
         {envelopes.map((envelope) => (
           <EnvelopeCard
