@@ -61,9 +61,71 @@ export default function EnvelopesScreen() {
 
     if (!user) return;
 
+    // Validation: Check if salary is set
+    if (!user.salary) {
+      Alert.alert(
+        'Set Monthly Income First',
+        'Please set your monthly income in the Profile tab before creating envelopes.',
+        [{ text: 'OK' }]
+      );
+      return;
+    }
+
+    // Calculate total existing budget
+    const totalExistingBudget = envelopes.reduce((sum, env) => {
+      // For credit cards, EMI and dream, don't count towards budget (they're different)
+      if (env.type === 'credit' || env.type === 'emi' || env.type === 'dream') {
+        return sum;
+      }
+      return sum + env.monthlyBudget;
+    }, 0);
+
+    const newBudgetAmount = parseFloat(budget);
+    
+    // For regular and savings envelopes, check if budget exceeds income
+    if (selectedType === 'regular' || selectedType === 'savings') {
+      const totalBudgetAfter = totalExistingBudget + newBudgetAmount;
+      
+      if (totalBudgetAfter > user.salary) {
+        const availableBudget = user.salary - totalExistingBudget;
+        Alert.alert(
+          'Budget Exceeds Income',
+          `Your total envelope budget would be ${formatCurrency(totalBudgetAfter)} which exceeds your monthly income of ${formatCurrency(user.salary)}.\n\nAvailable budget: ${formatCurrency(availableBudget > 0 ? availableBudget : 0)}`,
+          [{ text: 'OK' }]
+        );
+        return;
+      }
+    }
+
+    // For EMI envelopes, check if EMI amount is reasonable
+    if (selectedType === 'emi') {
+      const totalExistingEMI = envelopes
+        .filter(e => e.type === 'emi')
+        .reduce((sum, env) => sum + (env.emiAmount || 0), 0);
+      
+      const newEMIAmount = parseFloat(emiAmount || '0');
+      const totalEMIAfter = totalExistingEMI + newEMIAmount;
+      
+      if (totalEMIAfter > user.salary * 0.5) {
+        Alert.alert(
+          'High EMI Commitment',
+          `Your total EMI commitments (${formatCurrency(totalEMIAfter)}) would be more than 50% of your income. This may affect your ability to manage other expenses.`,
+          [
+            { text: 'Cancel', style: 'cancel' },
+            { text: 'Create Anyway', onPress: () => createEnvelope() }
+          ]
+        );
+        return;
+      }
+    }
+
+    createEnvelope();
+  };
+
+  const createEnvelope = async () => {
     const newEnvelope: Envelope = {
       id: generateId(),
-      userId: user.user_id,
+      userId: user!.user_id,
       name,
       type: selectedType,
       monthlyBudget: parseFloat(budget),
