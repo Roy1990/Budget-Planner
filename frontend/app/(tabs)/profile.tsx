@@ -17,6 +17,8 @@ import { formatCurrency } from '../../src/utils/helpers';
 import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import * as DocumentPicker from 'expo-document-picker';
+import { EnvelopeCreator } from '../../src/components/EnvelopeCreator';
+import { useRouter } from 'expo-router';
 
 export default function ProfileScreen() {
   const { user, logout, updateProfile } = useAuth();
