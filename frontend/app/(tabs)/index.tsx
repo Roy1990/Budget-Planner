@@ -15,13 +15,6 @@ import { formatCurrency } from '../../src/utils/helpers';
 import { PieChart } from 'react-native-gifted-charts';
 import { useRouter } from 'expo-router';
 
-const CenterLabelComponent = ({ envelopes }: { envelopes: any[] }) => (
-  <View>
-    <Text style={styles.centerLabel}>{envelopes.length}</Text>
-    <Text style={styles.centerSubLabel}>Envelopes</Text>
-  </View>
-);
-
 export default function HomeScreen() {
   const { user } = useAuth();
   const { envelopes, transactions, loadData } = useEnvelopeStore();
