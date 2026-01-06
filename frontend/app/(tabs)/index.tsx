@@ -141,8 +141,8 @@ export default function HomeScreen() {
               style={styles.actionButton}
               onPress={() => router.push('/envelopes')}
             >
-              <Ionicons name="add-circle-outline" size={32} color="#8B5CF6" />
-              <Text style={styles.actionLabel}>Add Envelope</Text>
+              <Ionicons name="list-outline" size={32} color="#8B5CF6" />
+              <Text style={styles.actionLabel}>View Envelopes</Text>
             </TouchableOpacity>
             
             <TouchableOpacity 
