@@ -36,13 +36,25 @@ export default function HomeScreen() {
   };
 
   const totalBalance = envelopes.reduce((sum, env) => sum + env.currentBalance, 0);
-  const totalBudget = envelopes.reduce((sum, env) => sum + env.monthlyBudget, 0);
-  const totalSpent = totalBudget - totalBalance;
+  const totalBudget = envelopes.reduce((sum, env) => {
+    // Count all envelope budgets for total allocation
+    if (env.type === 'credit' || env.type === 'dream') {
+      return sum; // Credit cards and dreams don't count toward monthly budget
+    }
+    return sum + env.monthlyBudget;
+  }, 0);
+  const totalSpent = envelopes.reduce((sum, env) => {
+    if (env.type === 'credit' || env.type === 'emi' || env.type === 'dream') {
+      return sum;
+    }
+    return sum + (env.monthlyBudget - env.currentBalance);
+  }, 0);
   
   const emiEnvelopes = envelopes.filter(e => e.type === 'emi');
   const totalEMI = emiEnvelopes.reduce((sum, env) => sum + (env.emiAmount || 0), 0);
   
-  const availableSalary = (user?.salary || 0) - totalEMI - totalSpent;
+  // Available = Income - Total Budget Allocated
+  const availableSalary = (user?.salary || 0) - totalBudget;
 
   // Prepare chart data
   const chartData = envelopes.map(env => ({
