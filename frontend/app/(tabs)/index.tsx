@@ -12,13 +12,14 @@ import { useAuth } from '../../src/contexts/AuthContext';
 import { useEnvelopeStore } from '../../src/store/envelopeStore';
 import { Ionicons } from '@expo/vector-icons';
 import { formatCurrency } from '../../src/utils/helpers';
-import { BarChart, PieChart } from 'react-native-gifted-charts';
+import { PieChart } from 'react-native-gifted-charts';
 import { useRouter } from 'expo-router';
 
 export default function HomeScreen() {
   const { user } = useAuth();
   const { envelopes, transactions, loadData } = useEnvelopeStore();
   const [refreshing, setRefreshing] = useState(false);
+  const [showEnvelopeSelector, setShowEnvelopeSelector] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
