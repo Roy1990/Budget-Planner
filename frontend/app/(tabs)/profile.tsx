@@ -184,6 +184,34 @@ export default function ProfileScreen() {
           )}
         </View>
 
+        {/* Envelope Management */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Envelope Setup</Text>
+          <TouchableOpacity 
+            style={styles.actionButton} 
+            onPress={() => setShowEnvelopeCreator(true)}
+          >
+            <Ionicons name="add-circle-outline" size={24} color="#8B5CF6" />
+            <View style={styles.actionTextContainer}>
+              <Text style={styles.actionTitle}>Create Envelope</Text>
+              <Text style={styles.actionSubtitle}>Add a new envelope for budgeting</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={24} color="#6B7280" />
+          </TouchableOpacity>
+
+          <TouchableOpacity 
+            style={styles.actionButton}
+            onPress={() => router.push('/envelopes')}
+          >
+            <Ionicons name="list-outline" size={24} color="#3B82F6" />
+            <View style={styles.actionTextContainer}>
+              <Text style={styles.actionTitle}>View All Envelopes</Text>
+              <Text style={styles.actionSubtitle}>{envelopes.length} envelopes created</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={24} color="#6B7280" />
+          </TouchableOpacity>
+        </View>
+
         {/* Statistics */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Statistics</Text>
